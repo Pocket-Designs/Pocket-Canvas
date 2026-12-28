@@ -8,6 +8,7 @@
 // ======================================================================
 async function cardAction(act, c, el, e) {
   switch (act) {
+    case 'card-colour': openCardColour(c, el); return;
     case 'shape-next': addNextShape(c, (el && el.dataset.dir) || 'right', e && e.shiftKey ? nextShapeKind(c) : undefined); return;
     case 'add-row': {
       checkpoint();

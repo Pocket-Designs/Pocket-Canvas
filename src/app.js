@@ -396,7 +396,11 @@ function buildCard(c, b) {
   el.className = `card ${c.type}${c.type === 'sketch' && sketchEditing === c.id ? ' drawing' : ''}`;
   el.dataset.id = c.id;
   if (!c.col) { el.style.left = c.x + 'px'; el.style.top = c.y + 'px'; el.style.width = c.w + 'px'; }
-  if (c.color) el.style.setProperty('--c', c.color);
+  if (c.color) {
+    el.style.setProperty('--c', c.color);
+    el.classList.add('has-c');
+    if (c.type === 'column' && colourIsDark(c.color)) el.classList.add('dark-c');
+  }
   let html = '';
 
   switch (c.type) {
@@ -498,6 +502,14 @@ function buildCard(c, b) {
     del.title = 'Move to Recycle bin (Delete)';
     del.innerHTML = BIN_ICON;
     el.appendChild(del);
+    if (c.type !== 'swatch' && c.type !== 'sketch') {
+      const cb = document.createElement('button');
+      cb.className = 'card-colour';
+      cb.dataset.act = 'card-colour';
+      cb.title = c.type === 'shape' ? 'Shape colour' : c.type === 'column' ? 'Column colour' : 'Colour';
+      cb.innerHTML = '<i></i>';
+      el.appendChild(cb);
+    }
   }
   if (c.type === 'column') {
     const body = $('.col-body', el);
@@ -1545,6 +1557,17 @@ function showMenu(x, y, items) {
         s.onclick = () => { hideMenu(); it.colors(col); };
         row.appendChild(s);
       });
+      // A colour from the full palette or your own shows as an extra, ticked dot.
+      if (it.current && !COLORS.includes(it.current)) {
+        const s = document.createElement('span');
+        s.style.background = it.current; s.className = 'on'; s.title = it.current;
+        s.onclick = () => hideMenu();
+        row.appendChild(s);
+      }
+      const more = document.createElement('span');
+      more.className = 'more'; more.title = 'More colours…'; more.textContent = '+';
+      more.onclick = () => { const r = ctx.getBoundingClientRect(); hideMenu(); openColourPop(r.left, r.top, it.current, it.colors, { title: it.title }); };
+      row.appendChild(more);
       ctx.appendChild(row);
       continue;
     }
@@ -1606,7 +1629,7 @@ viewport.addEventListener('contextmenu', (e) => {
   if (!selected.has(id)) selectOnly(id);
   const ids = [...selected];
   const items = [];
-  if (c.type !== 'swatch' && c.type !== 'sketch') items.push({ colors: (col) => setColor(ids, col), current: c.color });
+  if (c.type !== 'swatch' && c.type !== 'sketch') items.push({ colors: (col) => setColor(ids, col), current: c.color, title: c.type === 'shape' ? 'Shape colour' : c.type === 'column' ? 'Column colour' : 'Colour' });
   const cell = c.type === 'table' && e.target.closest('td[data-r]');
   if (cell) items.push(...tableMenuItems(c, +cell.dataset.r, +cell.dataset.c), '-');
   if (c.type === 'board') {

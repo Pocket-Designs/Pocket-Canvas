@@ -31,7 +31,7 @@ const otherEnd = (which) => (which === 'from' ? 'to' : 'from');
 // Settings new lines start with (remembered per computer, in the store's ui part).
 function lineDefaults() {
   const d = (store && store.ui && store.ui.line) || {};
-  return { arrow: d.arrow || 'end', dash: d.dash || 'solid', width: d.width || 2, shape: d.shape || 'curve' };
+  return { arrow: d.arrow || 'end', dash: d.dash || 'solid', width: d.width || 2, shape: d.shape || 'curve', color: d.color || null };
 }
 
 // A line is complete if each end is a card on this board or a free point.
@@ -233,6 +233,7 @@ function connectFinish(end) {
   if (!dup) {
     checkpoint();
     const l = { id: uid(), from: a.card || null, to: end.card || null, ...lineDefaults() };
+    if (!l.color) delete l.color;
     if (a.pt) l.fromPt = a.pt;
     if (end.pt) l.toPt = end.pt;
     b.links.push(l); id = l.id;
@@ -315,6 +316,10 @@ function setLineProp(key, value) {
   store.ui.line = Object.assign(lineDefaults(), { [key]: value });
   scheduleSave(); updateLineBar();
 }
+function setLineColour(l, col) {
+  checkpoint(); l.color = col; drawLinks(); scheduleSave();
+  store.ui.line = Object.assign(lineDefaults(), { color: col }); updateLineBar();
+}
 function reverseLine(l) {
   checkpoint();
   [l.from, l.to] = [l.to, l.from];
@@ -339,7 +344,7 @@ function detachLine(l) {
 function lineMenuItems(l) {
   const tick = (on, label) => (on ? '✓ ' : '    ') + label;
   return [
-    { colors: (col) => { checkpoint(); l.color = col; drawLinks(); scheduleSave(); }, current: l.color || null },
+    { colors: (col) => setLineColour(l, col), current: l.color || null, title: 'Line colour' },
     ...LINE_ARROWS.map(([v, label]) => ({ label: tick(lineArrow(l) === v, label), run: () => setLineProp('arrow', v) })),
     '-',
     ...LINE_DASHES.map(([v, label]) => ({ label: tick(lineDash(l) === v, label + ' line'), run: () => setLineProp('dash', v) })),
@@ -376,12 +381,19 @@ const lineBar = (() => {
   const group = (key, opts) => `<div class="lb-group" role="group">${opts.map(([v, label]) =>
     `<button class="lb-btn" data-lb="${key}" data-v="${v}" title="${esc(label)}" aria-label="${esc(label)}">${LINE_ICONS[v] || `<i style="height:${v}px"></i>`}</button>`).join('')}</div>`;
   bar.innerHTML = group('arrow', LINE_ARROWS) + group('dash', LINE_DASHES) + group('width', LINE_WIDTHS) + group('shape', LINE_SHAPES) +
+    '<button class="lb-btn lb-colour" data-lb="colour" title="Line colour" aria-label="Line colour"><i></i></button>' +
     '<button class="lb-btn lb-text" data-lb="delete" title="Delete line (Del)">Delete</button>';
   viewport.appendChild(bar);
   bar.addEventListener('pointerdown', (e) => e.stopPropagation());
   bar.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-lb]'); if (!btn) return;
     if (btn.dataset.lb === 'delete') { deleteSelection(); return; }
+    if (btn.dataset.lb === 'colour') {
+      const l = selectedLink && B().links.find((x) => x.id === selectedLink);
+      const r = btn.getBoundingClientRect();
+      openColourPop(r.left - 120, r.bottom + 6, l ? l.color : lineDefaults().color, (col) => setLineProp('color', col), { title: 'Line colour' });
+      return;
+    }
     const v = btn.dataset.lb === 'width' ? +btn.dataset.v : btn.dataset.v;
     setLineProp(btn.dataset.lb, v);
   });
@@ -392,8 +404,11 @@ function updateLineBar() {
   const show = !!l || tool === 'connect';
   lineBar.hidden = !show;
   if (!show) return;
-  const cur = l ? { arrow: lineArrow(l), dash: lineDash(l), width: lineWidth(l), shape: lineShape(l) } : lineDefaults();
-  $$('[data-lb]', lineBar).forEach((b) => b.classList.toggle('on', b.dataset.lb !== 'delete' && String(cur[b.dataset.lb]) === b.dataset.v));
+  const cur = l ? { arrow: lineArrow(l), dash: lineDash(l), width: lineWidth(l), shape: lineShape(l), color: l.color || null } : lineDefaults();
+  $$('[data-lb]', lineBar).forEach((b) => b.classList.toggle('on', b.dataset.lb !== 'delete' && b.dataset.lb !== 'colour' && String(cur[b.dataset.lb]) === b.dataset.v));
+  const cb = $('[data-lb="colour"]', lineBar);
+  cb.style.setProperty('--sw', cur.color || 'var(--muted)');
+  cb.classList.toggle('none', !cur.color);
   $('[data-lb="delete"]', lineBar).hidden = !l;
   lineBar.classList.toggle('drawing', tool === 'connect');
 }

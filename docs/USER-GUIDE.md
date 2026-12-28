@@ -12,6 +12,8 @@ This guide is for anyone using the app. You don't need any technical knowledge.
 ### What's new
 
 **Version 1.5**
+- **More colours for cards, columns, shapes and lines:** the same 51 colours as board icons, **No colour**, or any colour you like. Click the round **colour button** on a selected card or shape, the colour button in the line style bar, or **+** in the right-click colour row ([Colours](#colours))
+- **Coloured columns are filled with their colour**, not just a strip along the top, and the cards inside keep their own colours ([section 9](#9-columns))
 - **Flowcharts and network diagrams** with the new **Shapes** tool: 12 flowchart shapes and 19 network devices (router, switch, firewall, server, Wi-Fi and more), **+** buttons that let you pick the next shape and add it already joined, right-angled **elbow lines**, **labels on lines**, and two new templates ([section 4](#shapes-flowcharts-and-network-diagrams))
 - **Use Pocket-Canvas in a web browser**, with nothing installed, from your own Pocket-Canvas Server ([section 28](#28-using-pocket-canvas-in-a-web-browser))
 - **Portable versions** that run without installing, for Windows, Mac and Linux ([section 1](#portable-versions-no-installing))
@@ -51,7 +53,7 @@ This guide is for anyone using the app. You don't need any technical knowledge.
 **Version 1.1**
 - Sync between computers, templates, comments, link previews, tables, audio and video, sketches, PDF/picture export and the browser extension
 
-Version 1.5.5 · © 2026 Pocket-Designs · pocket-designs@proton.me
+Version 1.5.6 · © 2026 Pocket-Designs · pocket-designs@proton.me
 
 ---
 
@@ -319,7 +321,7 @@ Use shapes to draw a process step by step, or a map of your network.
 - **Resize** flowchart shapes from the corner, in both directions. Hold **Shift** to keep a circle or diamond even.
 - **Area / group** draws a dashed box with a title, and always sits behind other cards. Use it for a VLAN, a room, an office or a site, then put devices inside it.
 - **Change a shape** without losing its words or lines: right-click › **Change shape…**.
-- Change a shape's colour from the right-click menu, as with other cards.
+- **Change a shape's colour:** select it and click its round **colour button**, or right-click › colour. Pick from 51 colours or your own (see [Colours](#colours)).
 - Join shapes with the **Line** tool. For flowcharts, **elbow** lines (right angles) look neatest; for networks, straight lines with no arrows. Double-click a line to give it a label, such as **Yes**, **No**, **VLAN 10** or **1 Gbps** (see [Drawing lines and arrows](#10-drawing-lines-and-arrows)).
 - For a quick start, use the **Flowchart** or **Network diagram** template (see [Templates](#11-templates)).
 
@@ -328,6 +330,20 @@ A board inside your board. See [Boards inside boards](#7-boards-inside-boards).
 
 ### Column
 A tidy stack of cards. See [Columns](#9-columns).
+
+### Colours
+Most cards, columns and shapes can have a colour, and so can lines.
+- **Select** a card or shape and click the round **colour button** next to its bin (it shows the current colour, or a rainbow when it has none). For a line, select it and click the colour button in the **line style bar**.
+- Or **right-click** and pick from the row of quick colours. Click **+** at the end of the row for more.
+- The colour picker has **51 colours** (17 colours, each in a light, middle and deep shade), **No colour**, and **Your own colour**: click the colour box to pick any colour, or type a colour code such as `#0F8A5F` and press **Enter**.
+- If several cards are selected, they all change together.
+- What the colour does depends on the card:
+  - **Notes, to-do lists, links and most cards:** a coloured strip down the left side
+  - **Columns:** the whole column is filled with the colour, and the title turns white on dark colours so it stays readable
+  - **Headings:** the heading text
+  - **Flowchart shapes:** the outline, with a light fill
+  - **Network devices:** the icon and its tile
+  - **Lines:** the line, its arrows and its label. New lines start in the last colour you picked.
 
 ### Heading
 Big bold text for labelling areas of a board, such as "Ideas", "Done" or "Week 1".
@@ -356,7 +372,7 @@ Big bold text for labelling areas of a board, such as "Ideas", "Done" or "Week 1
 | Select every card on the board | **Ctrl+A** |
 | Nudge cards a little | Arrow keys (hold **Shift** for bigger steps) |
 | Make a card wider | Drag its bottom-right corner |
-| Colour-code a card | Right-click it and pick a colour (pick the crossed-out circle for none) |
+| Colour-code a card | Select it and click the round **colour button** beside the bin, or right-click it and pick a colour. See [Colours](#colours). |
 | Put a card on top of others | Right-click → **Bring to front** |
 | Copy a card | **Ctrl+D** to duplicate it in place, or **Ctrl+C** then **Ctrl+V** (works between boards too) |
 | Delete a card | Click the **bin** button on the selected card, or press **Delete**, or right-click → **Move to Recycle bin**. See [Deleting and the Recycle bin](#6-deleting-and-the-recycle-bin). |
@@ -457,6 +473,7 @@ Columns keep cards in a neat list, which is handy for lists of ideas, stages of 
 - **Drag cards up and down** inside the column to reorder them.
 - **Drag a card out** of the column onto the board to take it out. Or right-click it → **Take out of column**.
 - Moving the column moves everything in it.
+- **Colour a column** with its colour button or right-click › colour. The whole column fills with that colour. Cards inside keep their own colours (or none); they don't pick up the column's colour. See [Colours](#colours).
 
 ---
 
@@ -480,6 +497,7 @@ While you're drawing, and whenever a line is selected, a **line style bar** appe
 | Pattern | solid · dashed · dotted |
 | Thickness | thin · medium · thick |
 | Shape | curved · straight · elbow (right angles, for flowcharts) |
+| Colour | the round button opens the colour picker: 51 colours, No colour or your own |
 
 Whatever you pick is also used for your next new line. The bar also has **Delete**.
 
@@ -497,7 +515,7 @@ Whatever you pick is also used for your next new line. The bar also has **Delete
 ### Right-clicking a line
 You get the same choices as the style bar, plus:
 - **Add a label…** / **Change label…** and **Remove label**
-- **colour**
+- **colour**: quick colours, or **+** for the full colour picker
 - **Reverse direction**
 - **Detach from cards**: frees both ends where they are
 - **Delete line**

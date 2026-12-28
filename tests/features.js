@@ -729,6 +729,48 @@ function request(method, p, { body, token, origin } = {}) {
     if (process.env.SHOT_DIR) fs.copyFileSync(sh_diagPng, path.join(process.env.SHOT_DIR, 'export-network.png'));
     await ex(`go(store.root)`); await sleep(300);
 
+    // ================= Colours: full palette, coloured columns, shapes and lines =================
+    await ex(`document.querySelectorAll('#modal-root .modal-x').forEach((x) => x.click()); true`); await sleep(150);
+    await ex(`(() => { const c = makeCard(B(), 'board', 2800, 60, { title: 'Colours' }); renderBoard(); go(c.boardId); return true; })()`); await sleep(300);
+    const cl = await ex(`(() => { const col = makeCard(B(), 'column', 100, 100, { title: 'Yellow column', color: '#d9bf2b' }); const n = makeCard(B(), 'note', 0, 0, { html: 'inside' }); n.col = col.id; col.items.push(n.id); B().order = B().order.filter((i) => i !== n.id); const sh = makeCard(B(), 'shape', 500, 100, shapeDefaults('process')); renderBoard(); return [col.id, n.id, sh.id]; })()`);
+    await sleep(200);
+    check('colours: a coloured column is filled with its colour, not just a strip', await ex(`(() => { const el = document.querySelector('.card[data-id="${cl[0]}"]'); const bg = getComputedStyle(el).backgroundColor; const strip = getComputedStyle(el, '::before').display; let m = bg.replace(/^color\\(srgb/, '').match(/[\\d.]+/g).map(Number); if (bg.startsWith('color(')) m = m.map((v) => v * 255); return el.classList.contains('has-c') && strip === 'none' && m[0] > 180 && m[1] > 160 && m[2] < 120; })()`));
+    check('colours: cards inside a coloured column don\'t get a coloured stripe', await ex(`(() => { const el = document.querySelector('.card[data-id="${cl[1]}"]'); const s = getComputedStyle(el, '::before').backgroundColor; return s === 'rgba(0, 0, 0, 0)' || s === 'transparent'; })()`));
+    await ex(`setColor(['${cl[0]}'], '#22509c')`); await sleep(150);
+    check('colours: a dark column gets white title text', await ex(`(() => { const el = document.querySelector('.card[data-id="${cl[0]}"]'); return el.classList.contains('dark-c') && getComputedStyle(el.querySelector('.col-title .editable')).color === 'rgb(255, 255, 255)'; })()`));
+    await shot('colour-columns.png');
+    // right-click menu: "+" opens the full palette
+    await ex(`(() => { selectOnly('${cl[0]}'); const el = document.querySelector('.card[data-id="${cl[0]}"] .col-title'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 5 })); return true; })()`); await sleep(150);
+    check('colours: the right-click menu has a + for more colours', await ex(`!!document.querySelector('#ctx .colors span.more')`));
+    check('colours: …and shows a colour from the full palette as ticked', await ex(`!!document.querySelector('#ctx .colors span.on[title="#22509c"]')`));
+    await ex(`document.querySelector('#ctx .colors span.more').click()`); await sleep(150);
+    check('colours: + opens a picker with 51 colours, No colour and your own colour', await ex(`(() => { const p = document.querySelector('.colour-pop'); return !!p && p.querySelectorAll('.cp-col').length === 51 && !!p.querySelector('.cp-none') && !!p.querySelector('.cp-picker') && p.querySelector('.cp-head span').textContent === 'Column colour'; })()`));
+    await shot('colour-picker.png');
+    await ex(`document.querySelector('.colour-pop .cp-col[data-col="#9d4ec4"]').click()`); await sleep(150);
+    check('colours: picking from the palette colours the column', await ex(`B().cards['${cl[0]}'].color === '#9d4ec4' && !document.querySelector('.colour-pop')`));
+    // colour button on a selected shape, and your own hex code
+    await ex(`selectOnly('${cl[2]}')`); await sleep(150);
+    check('colours: a selected shape shows a colour button', await ex(`getComputedStyle(document.querySelector('.card[data-id="${cl[2]}"] > .card-colour')).display !== 'none'`));
+    await click(await centre(`.card[data-id="${cl[2]}"] > .card-colour`)); await sleep(150);
+    check('colours: …which opens the picker for the shape', await ex(`document.querySelector('.colour-pop .cp-head span').textContent === 'Shape colour'`));
+    await ex(`(() => { const i = document.querySelector('.colour-pop .cp-hex'); i.value = '#12ab34'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return true; })()`); await sleep(150);
+    check('colours: any colour can be typed as a hex code', await ex(`B().cards['${cl[2]}'].color === '#12ab34' && getComputedStyle(document.querySelector('.card[data-id="${cl[2]}"]')).getPropertyValue('--c').trim() === '#12ab34'`));
+    await click(await centre(`.card[data-id="${cl[2]}"] > .card-colour`)); await sleep(150);
+    await ex(`document.querySelector('.colour-pop .cp-none').click()`); await sleep(150);
+    check('colours: No colour takes it away again', await ex(`!B().cards['${cl[2]}'].color`));
+    // lines: colour button in the line bar
+    await ex(`(() => { B().links.push({ id: 'cl1', from: '${cl[0]}', to: '${cl[2]}', arrow: 'end', shape: 'curve' }); drawLinks(); selected.clear(); selectedLink = 'cl1'; refreshSelection(); drawLinks(); updateLineBar(); return true; })()`); await sleep(150);
+    check('colours: the line bar has a colour button', await ex(`!document.querySelector('#line-bar').hidden && !!document.querySelector('#line-bar [data-lb="colour"]')`));
+    await click(await centre('#line-bar [data-lb="colour"]')); await sleep(150);
+    check('colours: …which opens the picker for the line', await ex(`document.querySelector('.colour-pop .cp-head span').textContent === 'Line colour'`));
+    await ex(`document.querySelector('.colour-pop .cp-col[data-col="#db4f74"]').click()`); await sleep(150);
+    check('colours: picking a colour colours the line and its arrow', await ex(`B().links.find((l) => l.id === 'cl1').color === '#db4f74' && /db4f74|219, 79, 116/i.test(document.querySelector('#links path.link[data-id="cl1"]').getAttribute('style') || '')`));
+    check('colours: …and new lines start in that colour', await ex(`lineDefaults().color === '#db4f74'`));
+    await ex(`setLineProp('color', null); selectedLink = null; refreshSelection(); updateLineBar(); true`); await sleep(100);
+    check('colours: the line colour can be set back to none', await ex(`!B().links.find((l) => l.id === 'cl1').color && !lineDefaults().color`));
+    await shot('colour-lines.png');
+    await ex(`go(store.root)`); await sleep(300);
+
     // ================= Appearance: interface colours =================
     const cssVar = (v) => ex(`getComputedStyle(document.documentElement).getPropertyValue('${v}').trim()`);
     await ex(`store.ui.theme = 'light'; applyTheme()`);
